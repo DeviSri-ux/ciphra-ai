@@ -7,6 +7,8 @@
   --bg-pearl: #f8fafc;
   --border-hairline: #cbd5e1;
   --text-primary: #0f172a;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 html,
