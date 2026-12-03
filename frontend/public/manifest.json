@@ -1,0 +1,19 @@
+{
+  "name": "Ciphra AI — Pre-Tap Mobile & Web Firewall",
+  "short_name": "Ciphra AI",
+  "description": "Real-time pre-tap link, QR, UPI intent, and forged payment receipt verification shield.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0D9488",
+  "share_target": {
+    "action": "/dashboard",
+    "method": "GET",
+    "params": {
+      "title": "shared_title",
+      "text": "shared_text",
+      "url": "shared_url"
+    }
+  }
+}

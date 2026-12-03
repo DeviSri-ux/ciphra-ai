@@ -95,3 +95,68 @@ textarea:focus,
 .tactile-btn-primary:active:not(:disabled) {
   transform: scale(0.98);
 }
+
+/* Midnight Obsidian Dark Mode (Opt-In via Adaptive Appearance Settings) */
+html.dark,
+html.dark body {
+  background-color: #090d16 !important;
+  color: #f8fafc !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-\[\#FFFFFF\],
+html.dark .bg-white\/85,
+html.dark .bg-white\/95 {
+  background-color: #0f172a !important;
+  color: #f8fafc;
+}
+
+html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-slate-50 {
+  background-color: #131c31 !important;
+}
+
+html.dark .border-slate-200,
+html.dark .border-slate-200\/70,
+html.dark .border-slate-200\/80,
+html.dark .border-\[\#E2E8F0\],
+html.dark .border-\[\#CBD5E1\] {
+  border-color: #1e293b !important;
+}
+
+html.dark .text-\[\#0F172A\],
+html.dark .text-slate-900 {
+  color: #f8fafc !important;
+}
+
+html.dark .text-\[\#334155\],
+html.dark .text-\[\#475569\],
+html.dark .text-slate-600,
+html.dark .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-\[\#64748B\],
+html.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark .tactile-card {
+  background-color: #0f172a;
+  border-color: rgba(51, 65, 85, 0.85);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+    0 12px 32px -10px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .tactile-card:hover {
+  border-color: #14b8a6;
+}
+
+html.dark input,
+html.dark textarea,
+html.dark select {
+  background-color: #0b1120 !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}

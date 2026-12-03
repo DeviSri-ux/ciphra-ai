@@ -1,14 +1,25 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { CheckCircle2, Globe, Network, Route, Server, Trash2 } from "lucide-react";
+import {
+  CheckCircle2,
+  Download,
+  Globe,
+  Network,
+  PhoneCall,
+  Route,
+  Server,
+  ShieldAlert,
+  Trash2,
+} from "lucide-react";
 import {
   DangerBarrierIcon,
   DeepVaultInspectIcon,
   InterceptShieldCoreIcon,
   SculptedIconBadge,
   VerifiedPrismIcon,
-} from "@/components/SculptedIcons";
+} from "@/components/CiphraIcons";
+import { downloadEvidenceReport } from "@/lib/forensicReport";
 import type { ScanEventResponse } from "@/lib/types";
 
 interface ForensicsInspectorViewProps {
@@ -366,6 +377,116 @@ export function ForensicsInspectorView({
                 </p>
               </div>
             </div>
+
+            {/* In-App 1930 National Cyber-Crime Evidence Dossier for Threats */}
+            {(active.verdict === "PHISHING" || active.verdict === "FORGED_RECEIPT") && (
+              <div className="rounded-3xl border border-[#FDA4AF] bg-gradient-to-br from-[#FFF1F2] to-white p-5 space-y-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E11D48] text-white shadow-sm">
+                      <ShieldAlert className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-extrabold text-[#9F1239]">
+                        1930 National Cyber-Crime Evidence Dossier
+                      </h3>
+                      <p className="text-[11px] text-[#881337]">
+                        Structured forensic evidence compiled for Helpline 1930 &amp; cybercrime.gov.in
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => downloadEvidenceReport(active)}
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0F172A] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#1E293B]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Download Evidence Report</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-xs">
+                  <div className="rounded-xl border border-[#FECDD3] bg-white p-3">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#9F1239]">
+                      Threat Type
+                    </div>
+                    <div className="mt-0.5 font-mono-tech font-bold text-[#0F172A]">
+                      {active.threat_class} ({active.classification_pill})
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#FECDD3] bg-white p-3">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#9F1239]">
+                      Timestamp (Recorded)
+                    </div>
+                    <div className="mt-0.5 font-mono-tech font-bold text-[#0F172A]">
+                      {active.created_at}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#FECDD3] bg-white p-3 sm:col-span-2">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#9F1239]">
+                      Suspicious URL / VPA
+                    </div>
+                    <div className="mt-0.5 break-all font-mono-tech font-bold text-[#0F172A]">
+                      {active.target_input}
+                      {active.upi_details?.pa ? ` • VPA: ${active.upi_details.pa}` : ""}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#FECDD3] bg-white p-3">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#9F1239]">
+                      Hosting Server IP &amp; ASN
+                    </div>
+                    <div className="mt-0.5 font-mono-tech font-bold text-[#0F172A]">
+                      {active.server_ip} • {active.asn_provider}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#FECDD3] bg-white p-3">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#9F1239]">
+                      TLD Risk &amp; ELA Tampering Score
+                    </div>
+                    <div className="mt-0.5 font-mono-tech font-bold text-[#0F172A]">
+                      {active.tld_risk} •{" "}
+                      {active.receipt_forensics
+                        ? `ELA ${active.receipt_forensics.ela_block_contrast_ratio}x`
+                        : "N/A (URL/UPI)"}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#FECDD3] bg-white p-3 sm:col-span-2">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#9F1239]">
+                      Unrolled Redirect Chain
+                    </div>
+                    <div className="mt-0.5 break-all font-mono-tech text-[11px] font-semibold text-[#334155]">
+                      {active.redirect_hops.length > 0
+                        ? active.redirect_hops.map((h) => `${h.step}. ${h.url}`).join(" -> ")
+                        : active.normalized_target}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-[#FECDD3] bg-white p-3.5 space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#9F1239]">
+                    <PhoneCall className="h-3.5 w-3.5" />
+                    <span>Reporting Steps: National Helpline 1930 &amp; cybercrime.gov.in</span>
+                  </div>
+                  <ol className="list-decimal pl-4 text-xs leading-relaxed text-[#334155] space-y-1">
+                    <li>
+                      Dial <strong>1930</strong> immediately if money was debited or an OTP/PIN was shared to trigger bank-account lien freeze.
+                    </li>
+                    <li>
+                      File an official complaint at <strong>https://cybercrime.gov.in</strong> under Financial Fraud / Cyber Crime.
+                    </li>
+                    <li>
+                      Attach the downloaded Evidence Report along with SMS/WhatsApp sender details and transaction screenshots.
+                    </li>
+                  </ol>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -55,6 +55,7 @@ export async function apiScanLink(params: {
   target: string;
   scanType?: "LINK" | "UPI" | "QR";
   persist?: boolean;
+  allowNetwork?: boolean;
   session?: PreTapUserSession | null;
 }): Promise<ScanEventResponse> {
   const res = await fetch(`${getApiBaseUrl()}/api/v1/scan/link`, {
@@ -68,7 +69,7 @@ export async function apiScanLink(params: {
       target: params.target,
       scan_type: params.scanType ?? "LINK",
       persist: params.persist ?? true,
-      allow_network: true,
+      allow_network: params.allowNetwork ?? true,
     }),
   });
   if (!res.ok) {
@@ -81,6 +82,7 @@ export async function apiScanLink(params: {
 export async function apiScanReceipt(params: {
   file: File;
   utr?: string;
+  persist?: boolean;
   session?: PreTapUserSession | null;
 }): Promise<ScanEventResponse> {
   const formData = new FormData();
@@ -88,7 +90,7 @@ export async function apiScanReceipt(params: {
   if (params.utr && params.utr.trim()) {
     formData.append("utr", params.utr.trim());
   }
-  formData.append("persist", "true");
+  formData.append("persist", String(params.persist ?? true));
 
   const res = await fetch(`${getApiBaseUrl()}/api/v1/scan/receipt`, {
     method: "POST",

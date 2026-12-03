@@ -2,13 +2,28 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Volume2, VolumeX, X } from "lucide-react";
+import {
+  ArrowRight,
+  Download,
+  HeartHandshake,
+  PhoneCall,
+  ShieldAlert,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import { playPreTapAlertChime } from "@/lib/audio";
+import {
+  buildPlainEnglishSummary,
+  downloadEvidenceReport,
+} from "@/lib/forensicReport";
 import type { ScanEventResponse } from "@/lib/types";
 
 interface CenterFlashAlertProps {
   event: ScanEventResponse | null;
   open: boolean;
+  familyGuardMode?: boolean;
+  soundAndHaptics?: boolean;
   onClose: () => void;
   onInspect?: (event: ScanEventResponse) => void;
 }
@@ -131,6 +146,8 @@ function CautionInspectionGraphic() {
 export function CenterFlashAlert({
   event,
   open,
+  familyGuardMode = false,
+  soundAndHaptics = true,
   onClose,
   onInspect,
 }: CenterFlashAlertProps) {
@@ -140,16 +157,24 @@ export function CenterFlashAlert({
   const eventVerdict = event?.verdict;
 
   useEffect(() => {
-    if (!open || !eventId || !eventVerdict || muted) return;
+    if (!open || !eventId || !eventVerdict || muted || !soundAndHaptics) return;
     const isThreat = eventVerdict === "PHISHING" || eventVerdict === "FORGED_RECEIPT";
     playPreTapAlertChime(isThreat);
-  }, [open, eventId, eventVerdict, muted]);
+    if (isThreat && typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      try {
+        navigator.vibrate([220, 90, 220]);
+      } catch {
+        // Ignore vibrate permission blocks
+      }
+    }
+  }, [open, eventId, eventVerdict, muted, soundAndHaptics]);
 
   if (!event) return null;
 
   const isThreat = event.verdict === "PHISHING" || event.verdict === "FORGED_RECEIPT";
   const isCaution = event.verdict === "CAUTION";
   const isSafe = event.verdict === "SAFE" || event.verdict === "AUTHENTIC_RECEIPT";
+  const summary = buildPlainEnglishSummary(event);
 
   const heading = isThreat
     ? event.verdict === "FORGED_RECEIPT"
@@ -273,10 +298,88 @@ export function CenterFlashAlert({
                 {event.target_input}
               </p>
 
-              {/* Crisp Plain-English Comment Underneath */}
-              <p className="mt-3 text-sm leading-relaxed text-[#334155]">
-                {event.decision_reason}
-              </p>
+              {/* Senior Citizen / Family Guard Mode Enlarged Bilingual Banner */}
+              {familyGuardMode && (isThreat || isCaution) && (
+                <div
+                  className={`mt-4 w-full rounded-2xl border-2 p-4 text-left ${
+                    isThreat
+                      ? "border-[#E11D48] bg-[#FFF1F2]"
+                      : "border-[#D97706] bg-[#FFFBEB]"
+                  }`}
+                >
+                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#9F1239]">
+                    <HeartHandshake className="h-4 w-4 shrink-0" />
+                    <span>Family Guard Mode • Senior Protection</span>
+                  </div>
+                  <p className="mt-2 text-base sm:text-lg font-extrabold leading-snug text-[#881337]">
+                    {summary.tamilWarningTitle}
+                  </p>
+                  <p className="mt-1.5 text-sm sm:text-base font-bold leading-relaxed text-[#0F172A]">
+                    {summary.tamilWarningBody}
+                  </p>
+                  <p className="mt-2 border-t border-[#FDA4AF]/70 pt-2 text-sm font-extrabold leading-snug text-[#9F1239]">
+                    {summary.englishFamilyBody}
+                  </p>
+                </div>
+              )}
+
+              {/* 3-Point Plain-English Summary Card */}
+              <div className="mt-4 w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-left space-y-3">
+                <div>
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#0D9488]">
+                    1. What We Found
+                  </div>
+                  <p className="mt-0.5 text-xs sm:text-sm font-semibold leading-relaxed text-[#0F172A]">
+                    {summary.whatWeFound}
+                  </p>
+                </div>
+                <div className="border-t border-[#E2E8F0] pt-2.5">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#4F46E5]">
+                    2. Why It Matters
+                  </div>
+                  <p className="mt-0.5 text-xs sm:text-sm leading-relaxed text-[#334155]">
+                    {summary.whyItMatters}
+                  </p>
+                </div>
+                <div className="border-t border-[#E2E8F0] pt-2.5">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">
+                    3. What To Do Next
+                  </div>
+                  <p className="mt-0.5 text-xs sm:text-sm font-semibold leading-relaxed text-[#0F172A]">
+                    {summary.whatToDoNext}
+                  </p>
+                </div>
+              </div>
+
+              {/* In-Modal 1930 Cyber-Crime Evidence Snapshot for Threats */}
+              {isThreat && (
+                <div className="mt-3.5 w-full rounded-2xl border border-[#FECDD3] bg-[#FFF1F2]/75 p-3.5 text-left space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#9F1239]">
+                      <ShieldAlert className="h-4 w-4 shrink-0" />
+                      <span>1930 Cyber-Crime Evidence Ready</span>
+                    </div>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#E11D48] px-2 py-0.5 text-[10px] font-extrabold text-white">
+                      <PhoneCall className="h-2.5 w-2.5" />
+                      Helpline 1930
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 font-mono-tech text-[11px] text-[#334155]">
+                    <div className="truncate">
+                      <span className="text-[#64748B]">IP: </span>
+                      <strong className="text-[#0F172A]">{event.server_ip || "Local/Hidden"}</strong>
+                    </div>
+                    <div className="truncate">
+                      <span className="text-[#64748B]">TLD: </span>
+                      <strong className="text-[#0F172A]">{event.tld_risk}</strong>
+                    </div>
+                  </div>
+                  <p className="text-[11px] leading-snug text-[#881337]">
+                    Report financial fraud immediately by calling <strong>1930</strong> or filing at{" "}
+                    <strong>cybercrime.gov.in</strong> with the downloaded evidence file.
+                  </p>
+                </div>
+              )}
 
               {/* 3 Crisp Warning / Trust Tags */}
               <div className="mt-4 flex flex-wrap justify-center gap-1.5">
@@ -298,7 +401,7 @@ export function CenterFlashAlert({
             </div>
 
             {/* Action Buttons */}
-            <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+            <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:flex-wrap sm:justify-end">
               <button
                 type="button"
                 onClick={onClose}
@@ -310,6 +413,17 @@ export function CenterFlashAlert({
               >
                 {isSafe ? "Continue" : "Dismiss"}
               </button>
+
+              {isThreat && (
+                <button
+                  type="button"
+                  onClick={() => downloadEvidenceReport(event)}
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] px-4 py-2.5 text-xs font-bold text-[#9F1239] transition hover:bg-[#FFE4E6]"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Download Evidence Report</span>
+                </button>
+              )}
 
               {onInspect && (
                 <button
@@ -324,7 +438,7 @@ export function CenterFlashAlert({
                       : "border border-[#CBD5E1] bg-white text-[#0F172A] hover:bg-[#F8FAFC]"
                   }`}
                 >
-                  <span>{isThreat ? "Inspect Full Source & IP" : "Inspect Forensics"}</span>
+                  <span>{isThreat ? "Inspect 1930 Dossier" : "Inspect Forensics"}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               )}

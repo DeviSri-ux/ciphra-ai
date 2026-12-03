@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -19,11 +19,13 @@ import {
   ForensicReceiptLensIcon,
   OpticalLinkRadarIcon,
   ResearchPulseChartIcon,
-} from "@/components/SculptedIcons";
+  SettingsControlIcon,
+} from "@/components/CiphraIcons";
 import { BenchmarkView } from "@/components/dashboard/BenchmarkView";
 import { ForensicsInspectorView } from "@/components/dashboard/ForensicsInspectorView";
 import { LinkQrScannerView } from "@/components/dashboard/LinkQrScannerView";
 import { ReceiptForensicsView } from "@/components/dashboard/ReceiptForensicsView";
+import { SettingsView } from "@/components/dashboard/SettingsView";
 import { SummaryStrip } from "@/components/dashboard/SummaryStrip";
 import {
   apiDeleteEvent,
@@ -31,9 +33,22 @@ import {
   apiGetLatestBenchmark,
   apiGetUserStats,
   apiListEvents,
+  apiScanLink,
 } from "@/lib/api";
-import { isLiveOsNotificationSupported, requestLiveOsPermission } from "@/lib/audio";
+import {
+  isLiveOsNotificationSupported,
+  requestLiveOsPermission,
+  triggerLiveOsPushNotification,
+} from "@/lib/audio";
 import { getActiveSession, signOutSession } from "@/lib/auth";
+import {
+  applyAppearanceTheme,
+  DEFAULT_CIPHRA_SETTINGS,
+  extractUrlFromSharedText,
+  loadSettings,
+  saveSettings,
+  type CiphraSettings,
+} from "@/lib/settings";
 import type {
   BenchmarkRunResponse,
   PreTapUserSession,
@@ -41,37 +56,43 @@ import type {
   UserStatsResponse,
 } from "@/lib/types";
 
-type DashboardTab = "link_qr" | "receipt" | "forensics" | "benchmark";
+type DashboardTab = "link_qr" | "receipt" | "forensics" | "benchmark" | "settings";
 
 const NAV_ITEMS: {
   id: DashboardTab;
   label: string;
   mobileLabel: string;
-  renderIcon: (cls?: string) => React.ReactNode;
+  renderIcon: (cls?: string, active?: boolean) => React.ReactNode;
 }[] = [
   {
     id: "link_qr",
     label: "Link & QR Radar",
     mobileLabel: "Link/QR",
-    renderIcon: (cls) => <OpticalLinkRadarIcon className={cls} />,
+    renderIcon: (cls, active) => <OpticalLinkRadarIcon className={cls} active={active} />,
   },
   {
     id: "receipt",
     label: "Receipt ELA",
     mobileLabel: "Receipt",
-    renderIcon: (cls) => <ForensicReceiptLensIcon className={cls} />,
+    renderIcon: (cls, active) => <ForensicReceiptLensIcon className={cls} active={active} />,
   },
   {
     id: "forensics",
     label: "Forensic Inspector",
     mobileLabel: "Forensics",
-    renderIcon: (cls) => <DeepVaultInspectIcon className={cls} />,
+    renderIcon: (cls, active) => <DeepVaultInspectIcon className={cls} active={active} />,
   },
   {
     id: "benchmark",
     label: "IEEE Benchmark",
     mobileLabel: "Benchmark",
-    renderIcon: (cls) => <ResearchPulseChartIcon className={cls} />,
+    renderIcon: (cls, active) => <ResearchPulseChartIcon className={cls} active={active} />,
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    mobileLabel: "Settings",
+    renderIcon: (cls, active) => <SettingsControlIcon className={cls} active={active} />,
   },
 ];
 
@@ -102,6 +123,9 @@ export default function DashboardPage() {
   const [flashOpen, setFlashOpen] = useState(false);
 
   const [notifStatus, setNotifStatus] = useState<NotificationPermission | "unsupported">("default");
+  const [settings, setSettings] = useState<CiphraSettings>(DEFAULT_CIPHRA_SETTINGS);
+  const lastClipboardRef = useRef<string>("");
+  const shareTargetHandledRef = useRef(false);
 
   const loadUserWorkspace = useCallback(async (sess: PreTapUserSession) => {
     const [uStats, uEvents, uBench] = await Promise.all([
@@ -114,7 +138,31 @@ export default function DashboardPage() {
     setLatestBenchmark(uBench);
   }, []);
 
+  const handleScanComplete = useCallback(
+    (event: ScanEventResponse) => {
+      if (settings.saveScanHistory) {
+        setEvents((prev) => [event, ...prev.filter((e) => e.id !== event.id)]);
+      }
+      setSelectedEvent(event);
+      setFlashEvent(event);
+      setFlashOpen(true);
+      if (session) {
+        void apiGetUserStats(session).then(setStats);
+      }
+    },
+    [session, settings.saveScanHistory]
+  );
+
+  const handleInspectEvent = useCallback((event: ScanEventResponse) => {
+    setSelectedEvent(event);
+    setActiveTab("forensics");
+  }, []);
+
   useEffect(() => {
+    const loaded = loadSettings();
+    setSettings(loaded);
+    applyAppearanceTheme(loaded.appearance);
+
     if (isLiveOsNotificationSupported()) {
       setNotifStatus(Notification.permission);
     } else {
@@ -129,27 +177,93 @@ export default function DashboardPage() {
       setSession(sess);
       setCheckingAuth(false);
       void loadUserWorkspace(sess);
+
+      // PWA Share-Target Interception (?shared_url=... or ?shared_text=...)
+      if (!shareTargetHandledRef.current && typeof window !== "undefined") {
+        const sp = new URLSearchParams(window.location.search);
+        const sharedRaw =
+          sp.get("shared_url") || sp.get("shared_text") || sp.get("shared_title") || "";
+        const extracted = extractUrlFromSharedText(sharedRaw);
+        if (sharedRaw) {
+          shareTargetHandledRef.current = true;
+          window.history.replaceState({}, "", "/dashboard");
+          if (extracted) {
+            void apiScanLink({
+              target: extracted,
+              scanType: extracted.toLowerCase().startsWith("upi://") ? "UPI" : "LINK",
+              persist: loaded.saveScanHistory,
+              allowNetwork: loaded.allowExternalServerProbe,
+              session: sess,
+            }).then((event) => {
+              if (loaded.saveScanHistory) {
+                setEvents((prev) => [event, ...prev.filter((e) => e.id !== event.id)]);
+              }
+              setSelectedEvent(event);
+              setFlashEvent(event);
+              setFlashOpen(true);
+              void apiGetUserStats(sess).then(setStats);
+              triggerLiveOsPushNotification(event, (ev) => {
+                setSelectedEvent(ev);
+                setActiveTab("forensics");
+              });
+            });
+          }
+        }
+      }
     });
   }, [router, loadUserWorkspace]);
+
+  // Keep System Auto theme synchronized with OS preference
+  useEffect(() => {
+    applyAppearanceTheme(settings.appearance);
+    if (settings.appearance !== "system" || typeof window === "undefined") return;
+    const mql = window.matchMedia("(prefers-color-scheme: dark)");
+    const listener = () => applyAppearanceTheme("system");
+    mql.addEventListener("change", listener);
+    return () => mql.removeEventListener("change", listener);
+  }, [settings.appearance]);
+
+  // Auto-Intercept Copied Links on Return (window focus)
+  useEffect(() => {
+    if (!settings.autoClipboardScan || !session || typeof window === "undefined") return;
+    const onFocus = async () => {
+      try {
+        if (!navigator.clipboard?.readText) return;
+        const text = await navigator.clipboard.readText();
+        const extracted = extractUrlFromSharedText(text);
+        if (!extracted || extracted === lastClipboardRef.current) return;
+        lastClipboardRef.current = extracted;
+        const event = await apiScanLink({
+          target: extracted,
+          scanType: extracted.toLowerCase().startsWith("upi://") ? "UPI" : "LINK",
+          persist: settings.saveScanHistory,
+          allowNetwork: settings.allowExternalServerProbe,
+          session,
+        });
+        handleScanComplete(event);
+        triggerLiveOsPushNotification(event, handleInspectEvent);
+      } catch {
+        // Ignore clipboard permission denials cleanly
+      }
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [
+    settings.autoClipboardScan,
+    settings.saveScanHistory,
+    settings.allowExternalServerProbe,
+    session,
+    handleScanComplete,
+    handleInspectEvent,
+  ]);
+
+  const handleUpdateSettings = (patch: Partial<CiphraSettings>) => {
+    setSettings((prev) => saveSettings({ ...prev, ...patch }));
+  };
 
   const handleEnableOsAlerts = async () => {
     const perm = await requestLiveOsPermission();
     setNotifStatus(perm);
-  };
-
-  const handleScanComplete = (event: ScanEventResponse) => {
-    setEvents((prev) => [event, ...prev.filter((e) => e.id !== event.id)]);
-    setSelectedEvent(event);
-    setFlashEvent(event);
-    setFlashOpen(true);
-    if (session) {
-      void apiGetUserStats(session).then(setStats);
-    }
-  };
-
-  const handleInspectEvent = (event: ScanEventResponse) => {
-    setSelectedEvent(event);
-    setActiveTab("forensics");
   };
 
   const handleDeleteEvent = async (eventId: string) => {
@@ -161,6 +275,17 @@ export default function DashboardPage() {
     }
     const freshStats = await apiGetUserStats(session);
     setStats(freshStats);
+  };
+
+  const handleClearAllHistory = async (): Promise<number> => {
+    if (!session) return 0;
+    const allEvents = await apiListEvents(session, 200);
+    await Promise.all(allEvents.map((ev) => apiDeleteEvent(ev.id, session)));
+    setEvents([]);
+    setSelectedEvent(null);
+    const freshStats = await apiGetUserStats(session);
+    setStats(freshStats);
+    return allEvents.length;
   };
 
   const handleSignOut = async () => {
@@ -185,6 +310,8 @@ export default function DashboardPage() {
       <CenterFlashAlert
         event={flashEvent}
         open={flashOpen}
+        familyGuardMode={settings.familyGuardMode}
+        soundAndHaptics={settings.alertSoundAndHaptics}
         onClose={() => setFlashOpen(false)}
         onInspect={handleInspectEvent}
       />
@@ -238,18 +365,24 @@ export default function DashboardPage() {
                   onClick={() => setActiveTab(item.id)}
                   aria-label={item.label}
                   className={`relative flex w-full items-center rounded-2xl py-2.5 text-xs transition-colors ${
-                    isCollapsed ? "justify-center px-0" : "gap-3 px-3.5"
+                    isCollapsed ? "justify-center px-0" : "gap-3 pl-4 pr-3.5"
                   } ${
                     active
-                      ? "font-bold text-[#0F766E]"
-                      : "font-semibold text-[#475569] hover:text-[#0F172A]"
+                      ? "font-bold text-white"
+                      : "font-semibold text-[#475569] hover:bg-slate-100/80 hover:text-[#0F172A]"
                   }`}
                 >
                   {active && (
                     <motion.span
-                      layoutId="smoothTabGlow"
+                      layoutId="ciphraActiveBeacon"
                       transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-2xl border border-[#99F6E4]/90 bg-gradient-to-r from-[#F0FDFA] to-[#EEF2FF]/75 shadow-sm"
+                      className="absolute inset-0 rounded-2xl bg-gradient-to-r from-teal-600 to-indigo-600 shadow-[0_8px_20px_-4px_rgba(13,148,136,0.45)]"
+                    />
+                  )}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-1.5 top-1/2 -translate-y-1/2 z-10 w-1 h-6 rounded-full bg-cyan-300 shadow-[0_0_10px_#67E8F9]"
                     />
                   )}
                   <span
@@ -257,7 +390,7 @@ export default function DashboardPage() {
                       isCollapsed ? "justify-center" : "gap-3 min-w-0"
                     }`}
                   >
-                    {item.renderIcon("h-5 w-5 shrink-0")}
+                    {item.renderIcon("h-5 w-5 shrink-0", active)}
                     {!isCollapsed && (
                       <span className="truncate whitespace-nowrap">{item.label}</span>
                     )}
@@ -393,6 +526,8 @@ export default function DashboardPage() {
               {activeTab === "link_qr" && (
                 <LinkQrScannerView
                   session={session}
+                  persistHistory={settings.saveScanHistory}
+                  allowNetworkProbe={settings.allowExternalServerProbe}
                   onScanComplete={handleScanComplete}
                   onInspectEvent={handleInspectEvent}
                   onReplayFlash={(ev) => {
@@ -405,6 +540,7 @@ export default function DashboardPage() {
               {activeTab === "receipt" && (
                 <ReceiptForensicsView
                   session={session}
+                  persistHistory={settings.saveScanHistory}
                   onScanComplete={handleScanComplete}
                   onInspectEvent={handleInspectEvent}
                   onReplayFlash={(ev) => {
@@ -430,6 +566,15 @@ export default function DashboardPage() {
                   onBenchmarkComplete={setLatestBenchmark}
                 />
               )}
+
+              {activeTab === "settings" && (
+                <SettingsView
+                  settings={settings}
+                  savedEventCount={events.length}
+                  onUpdateSettings={handleUpdateSettings}
+                  onClearAllHistory={handleClearAllHistory}
+                />
+              )}
             </motion.div>
           </AnimatePresence>
         </main>
@@ -438,7 +583,7 @@ export default function DashboardPage() {
       {/* Fixed Mobile Bottom Navigation Dock */}
       <nav
         aria-label="Mobile sections"
-        className="fixed bottom-0 inset-x-0 z-40 grid grid-cols-4 gap-1 border-t border-slate-200 bg-white/95 px-2 py-1.5 backdrop-blur-lg md:hidden"
+        className="fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 gap-1 border-t border-slate-200 bg-white/95 px-1.5 py-1.5 backdrop-blur-lg md:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const active = activeTab === item.id;
@@ -447,20 +592,26 @@ export default function DashboardPage() {
               key={item.id}
               type="button"
               onClick={() => setActiveTab(item.id)}
-              className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] whitespace-nowrap transition-colors ${
-                active ? "font-bold text-teal-700" : "font-medium text-slate-500"
+              className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] whitespace-nowrap transition-colors ${
+                active ? "font-bold text-white" : "font-medium text-slate-500"
               }`}
             >
               {active && (
                 <motion.span
-                  layoutId="mobileTabGlow"
+                  layoutId="ciphraMobileBeacon"
                   transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-xl bg-teal-50/90 border border-teal-200/70"
+                  className="absolute inset-0 rounded-xl bg-gradient-to-r from-teal-600 to-indigo-600 shadow-[0_8px_20px_-4px_rgba(13,148,136,0.45)]"
+                />
+              )}
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-1 top-1/2 -translate-y-1/2 z-10 w-1 h-5 rounded-full bg-cyan-300 shadow-[0_0_10px_#67E8F9]"
                 />
               )}
               <span className="relative z-10 flex flex-col items-center gap-0.5">
-                {item.renderIcon("h-4 w-4")}
-                <span className="whitespace-nowrap text-[11px] leading-tight">{item.mobileLabel}</span>
+                {item.renderIcon("h-4 w-4", active)}
+                <span className="whitespace-nowrap text-[10px] leading-tight">{item.mobileLabel}</span>
               </span>
             </button>
           );

@@ -4,13 +4,14 @@ import React, { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { CheckCircle2, FileImage, Hash, ShieldAlert, Upload } from "lucide-react";
 import { PreTapAlertBanner } from "@/components/PreTapAlertBanner";
-import { ForensicReceiptLensIcon, SculptedIconBadge } from "@/components/SculptedIcons";
+import { ForensicReceiptLensIcon, SculptedIconBadge } from "@/components/CiphraIcons";
 import { apiScanReceipt } from "@/lib/api";
 import { triggerLiveOsPushNotification } from "@/lib/audio";
 import type { PreTapUserSession, ScanEventResponse } from "@/lib/types";
 
 interface ReceiptForensicsViewProps {
   session: PreTapUserSession;
+  persistHistory?: boolean;
   onScanComplete: (event: ScanEventResponse) => void;
   onInspectEvent: (event: ScanEventResponse) => void;
   onReplayFlash?: (event: ScanEventResponse) => void;
@@ -18,6 +19,7 @@ interface ReceiptForensicsViewProps {
 
 export function ReceiptForensicsView({
   session,
+  persistHistory = true,
   onScanComplete,
   onInspectEvent,
   onReplayFlash,
@@ -49,6 +51,7 @@ export function ReceiptForensicsView({
       const event = await apiScanReceipt({
         file: selectedFile,
         utr: utr.trim() || undefined,
+        persist: persistHistory,
         session,
       });
       setLatestEvent(event);

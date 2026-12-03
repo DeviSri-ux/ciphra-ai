@@ -5,13 +5,15 @@ import jsQR from "jsqr";
 import { motion } from "framer-motion";
 import { Link2, Upload, Zap } from "lucide-react";
 import { PreTapAlertBanner } from "@/components/PreTapAlertBanner";
-import { OpticalLinkRadarIcon, SculptedIconBadge } from "@/components/SculptedIcons";
+import { OpticalLinkRadarIcon, SculptedIconBadge } from "@/components/CiphraIcons";
 import { apiScanLink } from "@/lib/api";
 import { triggerLiveOsPushNotification } from "@/lib/audio";
 import type { PreTapUserSession, ScanEventResponse } from "@/lib/types";
 
 interface LinkQrScannerViewProps {
   session: PreTapUserSession;
+  persistHistory?: boolean;
+  allowNetworkProbe?: boolean;
   onScanComplete: (event: ScanEventResponse) => void;
   onInspectEvent: (event: ScanEventResponse) => void;
   onReplayFlash?: (event: ScanEventResponse) => void;
@@ -42,6 +44,8 @@ const QUICK_TESTS = [
 
 export function LinkQrScannerView({
   session,
+  persistHistory = true,
+  allowNetworkProbe = true,
   onScanComplete,
   onInspectEvent,
   onReplayFlash,
@@ -69,7 +73,8 @@ export function LinkQrScannerView({
       const event = await apiScanLink({
         target: clean,
         scanType: resolvedType,
-        persist: true,
+        persist: persistHistory,
+        allowNetwork: allowNetworkProbe,
         session,
       });
       setLatestEvent(event);

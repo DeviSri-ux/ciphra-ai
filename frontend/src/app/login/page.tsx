@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowLeft, KeyRound, Lock, Mail, Sparkles } from "lucide-react";
 import { PreTapLogo } from "@/components/PreTapLogo";
-import { SculptedIconBadge, VerifiedPrismIcon } from "@/components/SculptedIcons";
+import { SculptedIconBadge, VerifiedPrismIcon } from "@/components/CiphraIcons";
 import { apiDemoLogin } from "@/lib/api";
 import {
   clearStaleDemoArtifacts,
@@ -129,7 +129,7 @@ export default function LoginPage() {
           <div className="flex flex-col items-center text-center">
             <PreTapLogo size="lg" showSubtitle animated />
             <h1 className="mt-5 text-xl font-extrabold tracking-tight text-[#0F172A]">
-              {mode === "signin" ? "Sign in to Ciphra Console" : "Create Analyst Account"}
+              {mode === "signin" ? "Sign in to Ciphra Protection" : "Create Protected Account"}
             </h1>
             <p className="mt-1 text-xs text-[#64748B]">
               Authentication required. Every account starts with 0 records and isolated telemetry.
@@ -147,14 +147,14 @@ export default function LoginPage() {
               <span>One-Click Demo Admin Login</span>
             </button>
             <p className="mt-2 text-center font-mono-tech text-[11px] text-[#64748B]">
-              Establishes explicit demo session • Redirects to Console
+              Establishes explicit demo session • Redirects to Dashboard
             </p>
           </div>
 
           <div className="my-6 flex items-center gap-3">
             <div className="h-px flex-1 bg-[#E2E8F0]" />
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
-              Or Supabase Auth
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#64748B] text-center">
+              End-to-End Encrypted Session • Zero-Knowledge Sign In
             </span>
             <div className="h-px flex-1 bg-[#E2E8F0]" />
           </div>
@@ -220,7 +220,7 @@ export default function LoginPage() {
                 <VerifiedPrismIcon className="h-5 w-5" />
               </SculptedIconBadge>
               <p className="text-[11px] leading-snug text-[#475569]">
-                Supabase Auth is inactive in local mode. Use{" "}
+                Encrypted cloud sign-in is inactive in local mode. Use{" "}
                 <strong className="text-[#0F172A]">One-Click Demo Admin Login</strong> above.
               </p>
             </div>

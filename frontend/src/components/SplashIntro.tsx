@@ -15,7 +15,7 @@ export function SplashIntro({ onComplete }: SplashIntroProps) {
     const timer = window.setTimeout(() => {
       setVisible(false);
       onComplete?.();
-    }, 1850);
+    }, 2100);
     return () => window.clearTimeout(timer);
   }, [onComplete]);
 
@@ -40,11 +40,11 @@ export function SplashIntro({ onComplete }: SplashIntroProps) {
               className="pointer-events-none absolute -inset-6 rounded-[36px] border-2 border-[#0D9488]/25"
             />
 
-            {/* Pure-White Obsidian & Crystal Emblem Showcase */}
+            {/* Pure-White Cryptographic Boot-Sequence Card */}
             <motion.div
               initial={{ scale: 0.94, opacity: 0, y: 10 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               className="tactile-card relative z-10 rounded-3xl px-8 py-6 sm:px-10 sm:py-7"
             >
               <PreTapLogo size="lg" showSubtitle animated />
@@ -54,7 +54,7 @@ export function SplashIntro({ onComplete }: SplashIntroProps) {
             <motion.div
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.85, duration: 0.35 }}
+              transition={{ delay: 1.25, duration: 0.35 }}
               className="mt-5 flex items-center gap-2.5 rounded-full border border-[#CBD5E1]/70 bg-white px-4 py-1.5 text-[11px] font-semibold text-[#475569] shadow-sm"
             >
               <motion.span

@@ -14,18 +14,19 @@ interface PreTapLogoProps {
 const CIPH_LETTERS = ["C", "i", "p", "h"];
 const RA_LETTERS = ["r", "a"];
 
+// Stage 4 (1.10s–1.75s): Letter-by-letter staggered reveal
 const wordContainerVariants = {
   hidden: {},
   visible: {
     transition: {
-      delayChildren: 0.5,
-      staggerChildren: 0.055,
+      delayChildren: 1.1,
+      staggerChildren: 0.05,
     },
   },
 };
 
 const letterVariants = {
-  hidden: { opacity: 0, y: 9, filter: "blur(6px)" },
+  hidden: { opacity: 0, y: 10, filter: "blur(6px)" },
   visible: {
     opacity: 1,
     y: 0,
@@ -65,40 +66,34 @@ export function PreTapLogo({
         className="shrink-0 overflow-visible"
       >
         <defs>
-          {/* Layer 1: Deep Obsidian Base Gradient */}
           <linearGradient id={`obsBase-${uid}`} x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#1E293B" />
             <stop offset="55%" stopColor="#0F172A" />
             <stop offset="100%" stopColor="#070B14" />
           </linearGradient>
 
-          {/* Facet 1: Bright Emerald-Teal Upper Crystal */}
           <linearGradient id={`facetTeal-${uid}`} x1="18" y1="12" x2="44" y2="26" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#0D9488" />
             <stop offset="100%" stopColor="#2DD4BF" />
           </linearGradient>
 
-          {/* Facet 2: Luminous Cyan Spine Bevel */}
           <linearGradient id={`facetCyan-${uid}`} x1="14" y1="18" x2="25" y2="33" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#2DD4BF" />
             <stop offset="100%" stopColor="#06B6D4" />
           </linearGradient>
 
-          {/* Facet 3: Deep Indigo Lower Spine */}
           <linearGradient id={`facetIndigo-${uid}`} x1="14" y1="32" x2="25" y2="46" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#4F46E5" />
             <stop offset="100%" stopColor="#6366F1" />
           </linearGradient>
 
-          {/* Facet 4: Royal-Violet Lower Crystal */}
           <linearGradient id={`facetViolet-${uid}`} x1="18" y1="40" x2="44" y2="52" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#4F46E5" />
             <stop offset="100%" stopColor="#818CF8" />
           </linearGradient>
 
-          {/* Optical Core Diamond Gradient */}
           <radialGradient id={`coreGlow-${uid}`} cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0%" stopColor="#2DD4BF" stopOpacity="0.55" />
+            <stop offset="0%" stopColor="#2DD4BF" stopOpacity="0.6" />
             <stop offset="100%" stopColor="#2DD4BF" stopOpacity="0" />
           </radialGradient>
 
@@ -108,7 +103,6 @@ export function PreTapLogo({
             <stop offset="100%" stopColor="#0D9488" />
           </linearGradient>
 
-          {/* Laser Hairline Gradient */}
           <linearGradient id={`laserBeam-${uid}`} x1="58" y1="32" x2="35" y2="32" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#2DD4BF" stopOpacity="0.15" />
             <stop offset="60%" stopColor="#2DD4BF" />
@@ -116,12 +110,12 @@ export function PreTapLogo({
           </linearGradient>
         </defs>
 
-        {/* Layer 1: Deep Obsidian Architectural Shield-Octagon Base */}
+        {/* Stage 1 (0.0s–0.45s): Obsidian octagon frame enters with 3D perspective + perimeter draw */}
         <motion.g
-          initial={animated ? { scale: 0.85, opacity: 0 } : false}
-          animate={animated ? { scale: 1, opacity: 1 } : undefined}
-          transition={{ type: "spring", stiffness: 340, damping: 24 }}
-          style={{ transformOrigin: "32px 32px" }}
+          initial={animated ? { rotateX: 16, scale: 0.84, opacity: 0 } : false}
+          animate={animated ? { rotateX: 0, scale: 1, opacity: 1 } : undefined}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          style={{ transformOrigin: "32px 32px", transformPerspective: 800 }}
         >
           <path
             d="M19.5 4.5H44.5L59.5 19.5V44.5L44.5 59.5H19.5L4.5 44.5V19.5L19.5 4.5Z"
@@ -130,7 +124,6 @@ export function PreTapLogo({
             strokeWidth="1.5"
             strokeLinejoin="round"
           />
-          {/* Subtle Inner Specular Chamfer Rim */}
           <path
             d="M20.6 7.2H43.4L56.8 20.6V43.4L43.4 56.8H20.6L7.2 43.4V20.6L20.6 7.2Z"
             stroke="#475569"
@@ -140,11 +133,26 @@ export function PreTapLogo({
           />
         </motion.g>
 
-        {/* Layer 2: Precision Cryptographic Vernier Ring */}
+        {/* Luminous #2DD4BF Perimeter Draw around Obsidian Shield */}
+        {animated && (
+          <motion.path
+            d="M19.5 4.5H44.5L59.5 19.5V44.5L44.5 59.5H19.5L4.5 44.5V19.5L19.5 4.5Z"
+            fill="none"
+            stroke="#2DD4BF"
+            strokeWidth="1.9"
+            strokeLinejoin="round"
+            strokeDasharray="192"
+            initial={{ strokeDashoffset: 192, opacity: 0.95 }}
+            animate={{ strokeDashoffset: 0, opacity: [0.95, 0.85, 0.25] }}
+            transition={{ duration: 0.45, ease: "easeInOut" }}
+          />
+        )}
+
+        {/* Stage 2 (0.35s–0.85s): Cryptographic vernier ring spins (-140 -> 0) with spring detent */}
         <motion.g
-          initial={animated ? { rotate: -55, opacity: 0 } : false}
+          initial={animated ? { rotate: -140, opacity: 0 } : false}
           animate={animated ? { rotate: 0, opacity: 1 } : undefined}
-          transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ type: "spring", stiffness: 180, damping: 18, delay: 0.35 }}
           className="transition-transform duration-700 ease-out group-hover/logo:rotate-45"
           style={{ transformOrigin: "32px 32px" }}
         >
@@ -153,7 +161,7 @@ export function PreTapLogo({
             cy="32"
             r="21.5"
             stroke="#2DD4BF"
-            strokeOpacity="0.45"
+            strokeOpacity="0.48"
             strokeWidth="0.9"
             strokeDasharray="4 3.5"
           />
@@ -165,7 +173,7 @@ export function PreTapLogo({
               x2="32"
               y2="11.2"
               stroke="#2DD4BF"
-              strokeOpacity="0.5"
+              strokeOpacity="0.55"
               strokeWidth="1"
               strokeLinecap="round"
               transform={`rotate(${deg} 32 32)`}
@@ -173,14 +181,14 @@ export function PreTapLogo({
           ))}
         </motion.g>
 
-        {/* Layer 3: Deep Shadow Cutout Backing behind Crystal "C" */}
+        {/* Shadow Cutout Backing */}
         <path
           d="M25.5 23.8L21.5 32L25.5 40.2L34.5 44.5L40.5 40.5L34.5 46L18.5 46.5L13.2 32L18.5 17.5L34.5 18L40.5 23.5L34.5 19.5L25.5 23.8Z"
           fill="#020617"
           fillOpacity="0.65"
         />
 
-        {/* Layer 3a: Facet 1 — Upper Emerald-Teal Crown */}
+        {/* Stage 3 (0.75s–1.25s): 4 Crystal "C" facets converge inward */}
         <motion.path
           d="M44.5 18.2L34.2 12.2L19 18L25.4 24L34.2 20L40.2 24.2L44.5 18.2Z"
           fill={`url(#facetTeal-${uid})`}
@@ -188,12 +196,11 @@ export function PreTapLogo({
           strokeOpacity="0.45"
           strokeWidth="0.7"
           strokeLinejoin="round"
-          initial={animated ? { opacity: 0, x: 5, y: -6 } : false}
-          animate={animated ? { opacity: 1, x: 0, y: 0 } : undefined}
-          transition={{ type: "spring", stiffness: 360, damping: 24, delay: 0.16 }}
+          initial={animated ? { opacity: 0, x: 10, y: -12, scale: 0.88 } : false}
+          animate={animated ? { opacity: 1, x: 0, y: 0, scale: 1 } : undefined}
+          transition={{ type: "spring", stiffness: 320, damping: 22, delay: 0.75 }}
         />
 
-        {/* Layer 3b: Facet 2 — Upper-Left Cyan Bevel Spine */}
         <motion.path
           d="M19 18L13.8 32H22L25.4 24L19 18Z"
           fill={`url(#facetCyan-${uid})`}
@@ -201,12 +208,11 @@ export function PreTapLogo({
           strokeOpacity="0.45"
           strokeWidth="0.7"
           strokeLinejoin="round"
-          initial={animated ? { opacity: 0, x: -6, y: -3 } : false}
-          animate={animated ? { opacity: 1, x: 0, y: 0 } : undefined}
-          transition={{ type: "spring", stiffness: 360, damping: 24, delay: 0.22 }}
+          initial={animated ? { opacity: 0, x: -12, y: -6, scale: 0.88 } : false}
+          animate={animated ? { opacity: 1, x: 0, y: 0, scale: 1 } : undefined}
+          transition={{ type: "spring", stiffness: 320, damping: 22, delay: 0.82 }}
         />
 
-        {/* Layer 3c: Facet 3 — Lower-Left Indigo Spine */}
         <motion.path
           d="M13.8 32L19 46L25.4 40L22 32H13.8Z"
           fill={`url(#facetIndigo-${uid})`}
@@ -214,12 +220,11 @@ export function PreTapLogo({
           strokeOpacity="0.35"
           strokeWidth="0.7"
           strokeLinejoin="round"
-          initial={animated ? { opacity: 0, x: -6, y: 3 } : false}
-          animate={animated ? { opacity: 1, x: 0, y: 0 } : undefined}
-          transition={{ type: "spring", stiffness: 360, damping: 24, delay: 0.28 }}
+          initial={animated ? { opacity: 0, x: -12, y: 6, scale: 0.88 } : false}
+          animate={animated ? { opacity: 1, x: 0, y: 0, scale: 1 } : undefined}
+          transition={{ type: "spring", stiffness: 320, damping: 22, delay: 0.88 }}
         />
 
-        {/* Layer 3d: Facet 4 — Lower Royal-Violet Crystal Base */}
         <motion.path
           d="M19 46L34.2 51.8L44.5 45.8L40.2 39.8L34.2 44L25.4 40L19 46Z"
           fill={`url(#facetViolet-${uid})`}
@@ -227,25 +232,25 @@ export function PreTapLogo({
           strokeOpacity="0.4"
           strokeWidth="0.7"
           strokeLinejoin="round"
-          initial={animated ? { opacity: 0, x: 5, y: 6 } : false}
-          animate={animated ? { opacity: 1, x: 0, y: 0 } : undefined}
-          transition={{ type: "spring", stiffness: 360, damping: 24, delay: 0.34 }}
+          initial={animated ? { opacity: 0, x: 10, y: 12, scale: 0.88 } : false}
+          animate={animated ? { opacity: 1, x: 0, y: 0, scale: 1 } : undefined}
+          transition={{ type: "spring", stiffness: 320, damping: 22, delay: 0.94 }}
         />
 
-        {/* Optical Core Diamond Halo + Crystal Core */}
+        {/* Optical Core Diamond + Radial Cyan-Emerald Shockwave Ring */}
         <circle cx="35.5" cy="32" r="10.5" fill={`url(#coreGlow-${uid})`} />
 
         {animated && (
           <motion.circle
             cx="35.5"
             cy="32"
-            r="7.5"
+            r="9"
             fill="none"
             stroke="#2DD4BF"
-            strokeWidth="1.4"
+            strokeWidth="1.8"
             initial={{ scale: 0.4, opacity: 0 }}
-            animate={{ scale: [0.5, 1.55], opacity: [0, 0.9, 0] }}
-            transition={{ duration: 0.7, delay: 0.42, ease: "easeOut" }}
+            animate={{ scale: [0.4, 2.2], opacity: [0.85, 0] }}
+            transition={{ duration: 0.55, delay: 0.98, ease: "easeOut" }}
             style={{ transformOrigin: "35.5px 32px" }}
           />
         )}
@@ -258,13 +263,13 @@ export function PreTapLogo({
           strokeLinejoin="round"
           initial={animated ? { scale: 0, opacity: 0 } : false}
           animate={animated ? { scale: 1, opacity: 1 } : undefined}
-          transition={{ type: "spring", stiffness: 420, damping: 20, delay: 0.38 }}
+          transition={{ type: "spring", stiffness: 420, damping: 20, delay: 0.95 }}
           style={{ transformOrigin: "35.5px 32px" }}
         />
 
-        {/* Layer 4: Precision Laser Intercept Hairline */}
+        {/* Horizontal Laser Sweep into Central Diamond Core */}
         <motion.line
-          x1="57.5"
+          x1="58"
           y1="32"
           x2="36"
           y2="32"
@@ -274,7 +279,7 @@ export function PreTapLogo({
           strokeDasharray={animated ? "24" : undefined}
           initial={animated ? { strokeDashoffset: 24, opacity: 0 } : false}
           animate={animated ? { strokeDashoffset: 0, opacity: 1 } : undefined}
-          transition={{ duration: 0.32, delay: 0.44, ease: "easeOut" }}
+          transition={{ duration: 0.28, delay: 1.0, ease: "easeOut" }}
         />
         <motion.line
           x1="55"
@@ -282,16 +287,16 @@ export function PreTapLogo({
           x2="37.5"
           y2="32"
           stroke="#ECFEFF"
-          strokeOpacity="0.85"
-          strokeWidth="0.8"
+          strokeOpacity="0.9"
+          strokeWidth="0.85"
           strokeLinecap="round"
           initial={animated ? { opacity: 0 } : false}
           animate={animated ? { opacity: 1 } : undefined}
-          transition={{ duration: 0.2, delay: 0.5 }}
+          transition={{ duration: 0.2, delay: 1.06 }}
         />
       </svg>
 
-      {/* Letter-by-Letter Kinetic "Ciphra" Wordmark + AI Pill */}
+      {/* Stage 4 (1.10s–1.75s): Letter-by-Letter Kinetic "Ciphra" Wordmark + AI Pill */}
       {!compact && (
         <div className="flex flex-col leading-none">
           {animated ? (
@@ -342,7 +347,7 @@ export function PreTapLogo({
             <motion.span
               initial={animated ? { opacity: 0, y: 4 } : false}
               animate={animated ? { opacity: 1, y: 0 } : undefined}
-              transition={{ duration: 0.35, delay: 0.94 }}
+              transition={{ duration: 0.35, delay: 1.48 }}
               className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#64748B]"
             >
               PRE-TAP INTERCEPT GATE

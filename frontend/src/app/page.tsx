@@ -11,9 +11,11 @@ import {
   DangerBarrierIcon,
   ForensicReceiptLensIcon,
   InterceptShieldCoreIcon,
+  OpticalLinkRadarIcon,
   SculptedIconBadge,
+  SpeedQuantumIcon,
   VerifiedPrismIcon,
-} from "@/components/SculptedIcons";
+} from "@/components/CiphraIcons";
 import { SplashIntro } from "@/components/SplashIntro";
 import { clearStaleDemoArtifacts, getActiveSession } from "@/lib/auth";
 
@@ -64,8 +66,8 @@ export default function LandingPage() {
               onClick={() => void handleProtectedAction()}
               className="tactile-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3 sm:px-4 py-2 text-xs font-bold whitespace-nowrap"
             >
-              <span className="sm:hidden">Console</span>
-              <span className="hidden sm:inline">Open Research Console</span>
+              <span className="sm:hidden">Dashboard</span>
+              <span className="hidden sm:inline">Open Dashboard</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -78,7 +80,7 @@ export default function LandingPage() {
           <div className="lg:col-span-6 space-y-5 sm:space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#99F6E4] bg-gradient-to-r from-[#F0FDFA] to-[#EEF2FF] px-3.5 py-1.5 text-[11px] sm:text-xs font-bold text-[#0F766E] shadow-sm">
               <span className="h-2 w-2 rounded-full bg-[#0D9488]" />
-              <span>Pre-Tap Mobile &amp; Web Firewall • IEEE Research</span>
+              <span>Real-Time Pre-Tap Mobile &amp; Web Firewall</span>
             </div>
 
             <h1 className="text-3xl font-extrabold tracking-[-0.025em] text-[#0F172A] sm:text-4xl lg:text-5xl leading-tight">
@@ -111,7 +113,7 @@ export default function LandingPage() {
                 onClick={() => void handleProtectedAction()}
                 className="tactile-btn-primary inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold"
               >
-                <span>Open Research Console</span>
+                <span>Launch Protection Shield</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
               <button
@@ -167,8 +169,73 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* 3-Step Protection Flow Strip */}
+        <section id="how-it-works" className="mt-16">
+          <div className="mb-6">
+            <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#4F46E5]">
+              Pre-Tap Optical Architecture
+            </span>
+            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#0F172A]">
+              How Ciphra Protects You in &lt;3ms
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <motion.div whileHover={{ y: -3 }} className="tactile-card rounded-2xl p-5">
+              <div className="flex items-center justify-between">
+                <SculptedIconBadge tone="teal">
+                  <OpticalLinkRadarIcon className="h-6 w-6" />
+                </SculptedIconBadge>
+                <span className="font-mono-tech rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-teal-700">
+                  STEP 01 · &lt;0.8ms
+                </span>
+              </div>
+              <h3 className="mt-4 text-sm font-extrabold text-[#0F172A]">
+                Zero-Knowledge Pre-Tap Intercept
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+                Extracts only the suspicious URL, QR payload, or UPI intent from shared alerts or clipboard events—never logging your chat messages.
+              </p>
+            </motion.div>
+
+            <motion.div whileHover={{ y: -3 }} className="tactile-card rounded-2xl p-5">
+              <div className="flex items-center justify-between">
+                <SculptedIconBadge tone="indigo">
+                  <SpeedQuantumIcon className="h-6 w-6" />
+                </SculptedIconBadge>
+                <span className="font-mono-tech rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">
+                  STEP 02 · &lt;1.4ms
+                </span>
+              </div>
+              <h3 className="mt-4 text-sm font-extrabold text-[#0F172A]">
+                Right-Anchored eTLD+1 &amp; ELA Audit
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+                Unrolls redirect chains, checks right-anchored <code className="font-mono-tech">.gov.in</code> / <code className="font-mono-tech">.bank.in</code> ownership, and scans receipts with Q=90 Error Level Analysis.
+              </p>
+            </motion.div>
+
+            <motion.div whileHover={{ y: -3 }} className="tactile-card rounded-2xl p-5">
+              <div className="flex items-center justify-between">
+                <SculptedIconBadge tone="emerald">
+                  <InterceptShieldCoreIcon className="h-6 w-6" />
+                </SculptedIconBadge>
+                <span className="font-mono-tech rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                  STEP 03 · &lt;3.0ms
+                </span>
+              </div>
+              <h3 className="mt-4 text-sm font-extrabold text-[#0F172A]">
+                Plain-Language Block &amp; 1930 Dossier
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+                Flashes a clear 3-point block screen with optional Family Guard warnings and compiles an instant <code className="font-mono-tech">1930</code> Cyber-Crime Evidence Dossier.
+              </p>
+            </motion.div>
+          </div>
+        </section>
+
         {/* Informational Architecture Capabilities (Zero Public Sandbox — Sign-In Protected Scanning) */}
-        <section className="mt-16">
+        <section id="core-defenses" className="mt-16">
           <div className="mb-6 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0D9488]">
@@ -230,7 +297,63 @@ export default function LandingPage() {
             </motion.div>
           </div>
         </section>
+
+        {/* Privacy Guarantee Banner */}
+        <section id="privacy-guarantee" className="mt-16">
+          <div className="tactile-card flex flex-col gap-5 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <div className="max-w-2xl space-y-1.5">
+              <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#059669]">
+                Zero-Knowledge Privacy Guarantee
+              </span>
+              <h3 className="text-lg font-extrabold text-[#0F172A]">
+                Strict URL-Only Inspection — Zero Chat-Message Logging
+              </h3>
+              <p className="text-xs sm:text-sm leading-relaxed text-[#475569]">
+                Ciphra AI extracts only actionable links, payment intents, and forensic image pixels inside your signed-in vault. Opt-out of scan history or toggle external server probes at any time.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleProtectedAction()}
+              className="tactile-btn-primary inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs font-bold"
+            >
+              <span>Launch Protection Shield</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </section>
       </main>
+
+      {/* Official Brand Footer */}
+      <footer className="border-t border-slate-200/80 bg-[#F8FAFC]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-2">
+            <PreTapLogo size="md" />
+            <p className="text-xs font-semibold text-[#475569]">
+              Zero chat-message logging · Privacy-first pre-tap protection
+            </p>
+          </div>
+
+          <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-bold text-[#334155]">
+            <a href="#how-it-works" className="hover:text-[#0D9488] transition">
+              How It Works
+            </a>
+            <a href="#core-defenses" className="hover:text-[#0D9488] transition">
+              Core Defenses
+            </a>
+            <a href="#privacy-guarantee" className="hover:text-[#0D9488] transition">
+              Privacy Guarantee
+            </a>
+            <button
+              type="button"
+              onClick={() => void handleProtectedAction()}
+              className="text-[#0D9488] hover:text-[#4F46E5] transition"
+            >
+              Launch Shield
+            </button>
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }
